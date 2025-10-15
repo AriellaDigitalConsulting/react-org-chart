@@ -4,12 +4,22 @@ const { collapse } = require('../utils')
 module.exports = onClick
 
 function onClick(configOnClick) {
-  const { loadConfig } = configOnClick
+  // Fallback if consumer hasn't wired loadConfig yet
+  const safeLoadConfig =
+    (configOnClick && typeof configOnClick.loadConfig === 'function'
+      ? configOnClick.loadConfig
+      : () => configOnClick)
 
   return datum => {
     if (d3.event.defaultPrevented) return
-    const config = loadConfig()
+    const latest = safeLoadConfig() || {}
+    // Merge to ensure we always have render/loaders from the original config
+    const config = { ...configOnClick, ...latest }
     const { loadChildren, render, onPersonClick } = config
+    if (typeof render !== 'function') {
+      // Cannot proceed without a valid render function
+      return
+    }
     event.preventDefault()
 
     if (onPersonClick) {

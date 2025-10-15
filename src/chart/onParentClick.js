@@ -3,8 +3,12 @@ module.exports = onParentClick
 function onParentClick(configOnClick, children) {
   event.preventDefault()
 
-  const { loadConfig } = configOnClick
-  const config = loadConfig()
+  const safeLoadConfig =
+    (configOnClick && typeof configOnClick.loadConfig === 'function'
+      ? configOnClick.loadConfig
+      : () => configOnClick)
+  const latest = safeLoadConfig() || {}
+  const config = { ...configOnClick, ...latest }
   const { loadParent } = config
 
   // If this person have `hasParent` is true,

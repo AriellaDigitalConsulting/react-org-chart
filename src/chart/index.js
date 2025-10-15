@@ -165,7 +165,7 @@ function init(options) {
   function zoomClick() {
     // Zoom extent to fit svg on the screen
     if (this.id === zoomExtentId) {
-      const latestConfig = loadConfig()
+      const latestConfig = (typeof loadConfig === 'function' ? loadConfig() : config) || config
       const {
         nodeLeftX,
         nodeRightX,
